@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top, #2b0033, #000010);
+  overflow: hidden;
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* Floating hearts background */
+.heart {
+  position: fixed;
+  bottom: -50px;
+  font-size: 20px;
+  opacity: 0.6;
+  animation: floatUp linear infinite;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  10% { opacity: 0.6; }
+  100% {
+    transform: translateY(-110vh) scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* Intro */
+#card {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  text-align: center;
+  z-index: 10;
+}
+
+h1 {
+  font-size: 2.6rem;
+  font-weight: 400;
+  margin-bottom: 30px;
+}
+
+button {
+  padding: 16px 40px;
+  font-size: 18px;
+  border: none;
+  border-radius: 40px;
+  cursor: pointer;
+  margin: 10px;
+  transition: transform 0.3s ease;
+}
+
+#accept { background: #ff4f9a; color: white; }
+#decline { background: rgba(255,255,255,0.9); color: #ff4f9a; }
+
+/* Photo stack */
+#stack {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.photo {
+  position: absolute;
+  width: min(300px, 82vw);
+  left: 50%;
+  top: 50%;
+  border-radius: 22px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity 2.6s ease, transform 2.8s ease;
+  box-shadow: 0 35px 80px rgba(0,0,0,0.55);
+}
+
+.photo.show {
+  opacity: 1;
+}
+
+/* Final text */
+#final {
+  position: fixed;
+  bottom: 50px;
+  width: 100%;
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 500;
+  color: #ffd6e8;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 3s ease, transform 3s ease;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="card">
+  <h1>Will you be my Valentine? ❤️</h1>
+  <div>
+    <button id="accept" onclick="accept()">YES 💖</button>
+    <button id="decline">NO 😜</button>
+  </div>
+</div>
+
+<div id="stack"></div>
+<div id="final">And this is just the beginning ❤️</div>
+
+<!-- 🎶 Background Music -->
+<audio id="music" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* Floating hearts generator */
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "❤️";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = 8 + Math.random() * 6 + "s";
+  heart.style.fontSize = 14 + Math.random() * 26 + "px";
+  document.body.appendChild(heart);
+
+  setTimeout(() => heart.remove(), 15000);
+}, 400);
+
+/* Images */
+const images = [
+  "img1.jpg","img2.jpg","img3.jpg","img4.jpg","img5.jpg",
+  "img6.jpg","img7.jpg","img8.jpg","img9.jpg","img10.jpg",
+  "img11.jpg","img12.jpg","img13.jpg","img14.jpg","img15.jpg",
+  "img16.jpg","img17.jpg","img18.jpg","img19.jpg","img20.jpg"
+];
+
+/* NO button runs away */
+const noBtn = document.getElementById("decline");
+noBtn.addEventListener("mouseenter", () => {
+  const x = Math.random() * 260 - 130;
+  const y = Math.random() * 180 - 90;
+  noBtn.style.transform = `translate(${x}px, ${y}px)`;
+});
+
+/* Accept */
+function accept() {
+  document.getElementById("card").style.display = "none";
+  document.getElementById("music").play();
+
+  const stack = document.getElementById("stack");
+
+  images.forEach((src, i) => {
+    setTimeout(() => {
+      const img = document.createElement("img");
+      img.src = src;
+      img.className = "photo";
+
+      const spread = Math.max(90, 220 - i * 6);
+      const offsetX = (Math.random() - 0.5) * spread;
+      const offsetY = (Math.random() - 0.5) * spread;
+      const rotate = (Math.random() - 0.5) * 6;
+
+      const scale = i > images.length - 3 ? 1.12 : 1;
+      const fade = Math.max(0.5, 1 - i * 0.03);
+
+      img.style.transform =
+        `translate(-50%, -50%) translate(${offsetX}px, ${offsetY}px) rotate(${rotate}deg) scale(${scale})`;
+      img.style.opacity = fade;
+      img.style.zIndex = i + 1;
+
+      stack.appendChild(img);
+      requestAnimationFrame(() => img.classList.add("show"));
+    }, i * 1200);
+  });
+
+  setTimeout(() => {
+    const final = document.getElementById("final");
+    final.style.opacity = 1;
+    final.style.transform = "translateY(0)";
+  }, images.length * 1200 + 2200);
+}
+</script>
+
+</body>
+</html>
